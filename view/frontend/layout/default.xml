@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!--
+    Registers the digital signature opt-in block inside Hyva's cart drawer
+    (cart-drawer.totals.before container, rendered when the cart has items).
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="cart-drawer.totals.before">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="digitalsignature.minicart.signature"
+                   template="MageOS_DigitalSignatureHyva::minicart/signature.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

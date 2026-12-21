@@ -1,0 +1,17 @@
+# Changelog
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
+and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
+
+## [0.7.7] - 2026-12-21
+### Added
+- Hyvä (Tailwind/Alpine) template for the cart page signature opt-in checkbox
+  (`checkout/cart/signature.phtml`), replacing the Luma/RequireJS version.
+- Hyvä template for the cart drawer (minicart) signature opt-in checkbox, registered in
+  `cart-drawer.totals.before`.
+- Hyvä template for the signed documents block on the customer order view
+  (`order/signed_documents.phtml`), overriding the core block's Luma template.
+- Observer on `hyva_config_generate_before` that registers this module's path in
+  `app/etc/hyva-themes.json`, so `bin/magento hyva:config:generate` includes the Tailwind utility
+  classes used by its templates.

@@ -1,0 +1,159 @@
+<?php
+/**
+ * Hyva cart page digital signature opt-in checkbox (CSP-safe Alpine v3 + Tailwind).
+ * Reuses Core SignatureRequest ViewModel and keeps Hyva customer sections synchronized.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Hyva\Theme\ViewModel\HyvaCsp $hyvaCsp
+ * @var \Hyva\Theme\Model\ViewModelRegistry $viewModels
+ */
+declare(strict_types=1);
+
+use MageOS\DigitalSignature\Model\ViewModel\SignatureRequest;
+
+/** @var SignatureRequest|null $viewModel */
+$viewModel = $block->getData('signature_view_model');
+if (!$viewModel || !$viewModel->isApplicable()) {
+    return;
+}
+
+$mandatory = $viewModel->isMandatory();
+$checked = $viewModel->isRequested();
+$describedBy = $mandatory
+    ? 'digitalsignature-cart-signature-note digitalsignature-cart-signature-status'
+    : 'digitalsignature-cart-signature-status';
+?>
+<div id="digitalsignature-signature-request"
+     x-data="initDigitalsignatureCart"
+     class="my-4 p-4 rounded-lg border border-gray-200 bg-gray-50 text-sm">
+    <label class="flex items-start gap-2 cursor-pointer select-none">
+        <input type="checkbox"
+               class="mt-1 rounded border-gray-300 text-primary"
+               :checked="requested"
+               :disabled="saving"
+               <?= $mandatory ? 'aria-required="true"' : '' ?>
+               aria-describedby="<?= $escaper->escapeHtmlAttr($describedBy) ?>"
+               @change="toggle"/>
+        <span class="font-medium text-gray-800"><?= $escaper->escapeHtml($viewModel->getLabel()) ?></span>
+    </label>
+    <?php if ($mandatory): ?>
+        <p id="digitalsignature-cart-signature-note" class="mt-2 text-xs text-gray-600">
+            <?= $escaper->escapeHtml($viewModel->getNote()) ?>
+        </p>
+    <?php endif; ?>
+    <p id="digitalsignature-cart-signature-status"
+       x-show="hasStatusText"
+       :class="statusClass"
+       role="status"
+       aria-live="polite"
+       x-text="statusText"></p>
+</div>
+<script>
+    function initDigitalsignatureCart() {
+        return {
+            url: '<?= $escaper->escapeJs($viewModel->getEndpointUrl()) ?>',
+            fallbackFormKey: '<?= $escaper->escapeJs($viewModel->getFormKey()) ?>',
+            requested: <?= $checked ? 'true' : 'false' ?>,
+            mandatory: <?= $mandatory ? 'true' : 'false' ?>,
+            saving: false,
+            statusText: '',
+            isWarning: false,
+            statusTimer: null,
+
+            get hasStatusText() {
+                return this.statusText !== '';
+            },
+
+            get statusClass() {
+                return this.isWarning
+                    ? 'mt-2 text-xs text-red-600 font-medium'
+                    : 'mt-2 text-xs text-gray-600';
+            },
+
+            resolveFormKey() {
+                if (typeof hyva !== 'undefined' && hyva.getFormKey) {
+                    return hyva.getFormKey() || this.fallbackFormKey;
+                }
+                return this.fallbackFormKey;
+            },
+
+            async toggle(event) {
+                const target = event.target;
+                const checked = Boolean(target.checked);
+                const requestedInt = checked ? 1 : 0;
+                const previous = !checked;
+
+                if (this.statusTimer) {
+                    clearTimeout(this.statusTimer);
+                    this.statusTimer = null;
+                }
+
+                this.saving = true;
+                this.isWarning = false;
+                this.statusText = '<?= $escaper->escapeJs(__('Saving...')) ?>';
+
+                try {
+                    const body = new URLSearchParams({
+                        requested: String(requestedInt),
+                        form_key: this.resolveFormKey()
+                    });
+                    const response = await fetch(this.url, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: body.toString()
+                    });
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+                    const data = await response.json();
+                    if (data && data.success === false) {
+                        throw new Error(data.message || 'Save failed');
+                    }
+
+                    this.requested = checked;
+                    if (this.mandatory && !requestedInt) {
+                        this.isWarning = true;
+                        const warningMsg = '<?= $escaper->escapeJs(
+                            __('Warning: the signature is still required to complete the order.')
+                        ) ?>';
+                        this.statusText = warningMsg;
+                        return;
+                    }
+
+                    this.statusText = '<?= $escaper->escapeJs(__('Preference saved.')) ?>';
+                    this.statusTimer = setTimeout(() => {
+                        this.statusText = '';
+                    }, 2000);
+                } catch (e) {
+                    this.requested = previous;
+                    target.checked = previous;
+                    this.isWarning = false;
+                    this.statusText = '';
+                    const errorMsg = '<?= $escaper->escapeJs(
+                        __('We couldn\'t save your preference. Please try again.')
+                    ) ?>';
+                    if (typeof window.dispatchMessages === 'function') {
+                        window.dispatchMessages([{type: 'error', text: errorMsg}], 5000);
+                    } else {
+                        window.alert(errorMsg);
+                    }
+                } finally {
+                    this.saving = false;
+                    window.dispatchEvent(new CustomEvent('reload-customer-section-data'));
+                }
+            }
+        };
+    }
+
+    window.addEventListener('alpine:init', () => {
+        Alpine.data('initDigitalsignatureCart', initDigitalsignatureCart);
+    }, { once: true });
+</script>
+<?php if (isset($hyvaCsp)): ?>
+    <?php $hyvaCsp->registerInlineScript() ?>
+<?php endif; ?>

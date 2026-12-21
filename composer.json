@@ -1,0 +1,27 @@
+{
+    "name": "mage-os/module-digital-signature-hyva",
+    "description": "Hyva (Tailwind/Alpine) frontend for MageOS DigitalSignature",
+    "type": "magento2-module",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Nino Aratari",
+            "email": "naratari@gmail.com"
+        },
+        {
+            "name": "Digitalway",
+            "email": "sviluppo.digitalway@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
+        "mage-os/module-digital-signature": "*",
+        "hyva-themes/magento2-theme-module": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {
+            "MageOS\\DigitalSignatureHyva\\": ""
+        }
+    }
+}

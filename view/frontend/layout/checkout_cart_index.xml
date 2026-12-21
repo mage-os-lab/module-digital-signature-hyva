@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!--
+    Riusa il blocco digitalsignature.cart.signature dichiarato dal modulo core
+    (stessa posizione e stesso ViewModel) e ne sostituisce soltanto il
+    template con la versione Hyva (Tailwind + Alpine, niente requirejs).
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="digitalsignature.cart.signature"
+                        template="MageOS_DigitalSignatureHyva::checkout/cart/signature.phtml"/>
+    </body>
+</page>
