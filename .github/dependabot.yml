@@ -1,9 +1,14 @@
 version: 2
 updates:
-  - package-ecosystem: composer
-    directory: /
-    schedule:
-      interval: weekly
+  # No "composer" ecosystem here on purpose: both of this module's two
+  # dependencies are unresolvable without extra config Dependabot cannot
+  # have - mage-os/module-digital-signature is VCS-only (not on Packagist),
+  # and hyva-themes/magento2-theme-module lives on Hyva's own paid private
+  # Composer repository (composer.hyva.io). The composer.json has no
+  # "repositories" entry for either (end users add it manually per the
+  # README), so a bare resolution always fails with
+  # "could not be found in any version". Tracked as a hard Dependabot
+  # limitation, not a config bug on our side.
   - package-ecosystem: github-actions
     directory: /
     schedule:
