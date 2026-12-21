@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [0.7.10] - 2026-12-21
+### Fixed
+- `composer install`/`require` of this module failed on every CI run with "could not be found in
+  any version": `mage-os/module-digital-signature` is VCS-only and had no `repositories` entry
+  pointing at its GitHub repo (now added), and `hyva-themes/magento2-theme-module` lives on
+  Hyva's own paid private Composer repository that CI has no credentials for - moved it from
+  `require` to `suggest`, since the module's code has no actual PHP dependency on it (its
+  Observer only reacts to the `hyva_config_generate_before` event by name).
+
 ## [0.7.8] - 2026-12-21
 ### Fixed
 - `.github/dependabot.yml` dropped the `composer` ecosystem: both of this module's dependencies

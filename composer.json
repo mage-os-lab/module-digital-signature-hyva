@@ -15,8 +15,16 @@
     ],
     "require": {
         "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
-        "mage-os/module-digital-signature": "*",
-        "hyva-themes/magento2-theme-module": "*"
+        "mage-os/module-digital-signature": "*"
+    },
+    "suggest": {
+        "hyva-themes/magento2-theme-module": "Needed for this module's templates and Tailwind config to actually take effect; the code has no hard PHP dependency on it (its Observer only reacts to the hyva_config_generate_before event by name, firing harmlessly if the Hyva theme isn't installed)."
+    },
+    "repositories": {
+        "mage-os-digitalsignature": {
+            "type": "vcs",
+            "url": "https://github.com/mage-os-lab/module-digital-signature"
+        }
     },
     "autoload": {
         "files": ["registration.php"],
