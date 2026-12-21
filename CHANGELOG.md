@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [0.7.13] - 2026-12-21
+### Fixed
+- `Observer/RegisterModuleForHyvaConfig`: used the global `BP` constant, which PHPStan's
+  standalone analysis of this repo (no real Magento bootstrap around it) can't see. Injected
+  `Magento\Framework\Filesystem\DirectoryList` and used `getRoot()` instead - the exact same
+  value at runtime, since `BP` is what seeds it during Magento's own bootstrap.
+
 ## [0.7.12] - 2026-12-21
 ### Fixed
 - `composer.json`: re-added `magento/framework` as a genuine `require` (only it, not Core or

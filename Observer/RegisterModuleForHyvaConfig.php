@@ -6,6 +6,7 @@ namespace MageOS\DigitalSignatureHyva\Observer;
 use Magento\Framework\Component\ComponentRegistrar;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
+use Magento\Framework\Filesystem\DirectoryList;
 
 /**
  * Registers this module in app/etc/hyva-themes.json during hyva:config:generate
@@ -15,9 +16,11 @@ class RegisterModuleForHyvaConfig implements ObserverInterface
 {
     /**
      * @param ComponentRegistrar $componentRegistrar
+     * @param DirectoryList $directoryList
      */
     public function __construct(
-        private readonly ComponentRegistrar $componentRegistrar
+        private readonly ComponentRegistrar $componentRegistrar,
+        private readonly DirectoryList $directoryList
     ) {
     }
 
@@ -35,12 +38,13 @@ class RegisterModuleForHyvaConfig implements ObserverInterface
         }
 
         $path = $this->componentRegistrar->getPath(ComponentRegistrar::MODULE, 'MageOS_DigitalSignatureHyva');
-        if (!$path || !str_starts_with($path, BP . DIRECTORY_SEPARATOR)) {
+        $root = $this->directoryList->getRoot();
+        if (!$path || !str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
             return;
         }
 
         $extensions = $config->hasData('extensions') ? (array) $config->getData('extensions') : [];
-        $extensions[] = ['src' => substr($path, strlen(BP) + 1)];
+        $extensions[] = ['src' => substr($path, strlen($root) + 1)];
         $config->setData('extensions', $extensions);
     }
 }
