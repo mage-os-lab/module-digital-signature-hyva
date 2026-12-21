@@ -14,12 +14,19 @@
         }
     ],
     "require": {
-        "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0"
+        "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
+        "magento/framework": ">=103.0.4"
     },
     "suggest": {
         "mage-os/module-digital-signature": "This satellite's layout XML and templates only do anything once this module's blocks/containers exist. There is no PHP-level dependency on it (declared only as a <sequence> in etc/module.xml, which affects load order, not installability) - just as Magento itself treats the relationship, not requiring it here lets this package install without needing mage-os/module-digital-signature's VCS repository configured first. See the README for install order.",
         "hyva-themes/magento2-theme-module": "Needed for this module's templates and Tailwind config to actually take effect; the code has no hard PHP dependency on it (its Observer only reacts to the hyva_config_generate_before event by name, firing harmlessly if the Hyva theme isn't installed)."
     },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://mirror.mage-os.org/"
+        }
+    ],
     "autoload": {
         "files": ["registration.php"],
         "psr-4": {

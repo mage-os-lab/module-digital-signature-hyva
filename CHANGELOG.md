@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [0.7.12] - 2026-12-21
+### Fixed
+- `composer.json`: re-added `magento/framework` as a genuine `require` (only it, not Core or
+  hyva-themes) - `registration.php` calls `ComponentRegistrar::register()` at require-time, which
+  needs the real class to exist, a fatal error rather than something PHPStan can report once the
+  dependency went suggest-only.
+- CI's `unit-test-extension` and `integration_test` jobs failed hard on this module's missing
+  `Test/Unit`/`Test/Integration` directories (there is no test suite at all here). Disabled both.
+
 ## [0.7.11] - 2026-12-21
 ### Fixed
 - `composer.json` still failed to install inside a full Magento project (CI's compile/unit-test/
