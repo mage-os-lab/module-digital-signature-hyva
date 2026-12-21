@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [0.7.11] - 2026-12-21
+### Fixed
+- `composer.json` still failed to install inside a full Magento project (CI's compile/unit-test/
+  integration-test matrix, not just the standalone audit job that the previous release fixed):
+  a dependency's own `repositories` section is never inherited by the project installing it, so
+  `mage-os/module-digital-signature`'s VCS repository was invisible there regardless. Moved both
+  it and `hyva-themes/magento2-theme-module` from `require` to `suggest` - this module has no
+  actual PHP dependency on either (confirmed: no `use MageOS\DigitalSignature\...` anywhere), the
+  only relationship being a `<sequence>` in `etc/module.xml`, which is advisory load-ordering,
+  not an installability requirement. The package now resolves with zero custom repository
+  configuration in any context.
+
 ## [0.7.10] - 2026-12-21
 ### Fixed
 - `composer install`/`require` of this module failed on every CI run with "could not be found in
