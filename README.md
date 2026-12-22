@@ -33,16 +33,13 @@ registers Tailwind config.
 
 ```bash
 composer config repositories.mage-os-digital-signature-hyva vcs https://github.com/mage-os-lab/module-digital-signature-hyva
-composer require mage-os/module-digital-signature-hyva
+composer require mage-os/module-digital-signature-hyva:^0.7
 bin/magento module:enable MageOS_DigitalSignatureHyva
 bin/magento setup:upgrade
 bin/magento hyva:config:generate
 bin/magento setup:di:compile             # production mode only
 bin/magento setup:static-content:deploy  # production mode only
 ```
-
-Pin a version constraint (e.g. `:^0.1`) once a tagged release is available; until then Composer
-resolves to the latest commit on the default branch.
 
 The core module (`mage-os/module-digital-signature`) must already be installed and enabled; see
 its [README](https://github.com/mage-os-lab/module-digital-signature#readme) for configuration of
