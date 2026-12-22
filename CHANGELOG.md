@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Changed
+- README: the install command now requires `mage-os/module-digital-signature-hyva:^0.7`, and the
+  note about pinning `^0.1` once a release is tagged is gone. Tagged releases exist since 0.7.7.
+
 ## [0.7.13] - 2026-12-21
 ### Fixed
 - `Observer/RegisterModuleForHyvaConfig`: used the global `BP` constant, which PHPStan's
